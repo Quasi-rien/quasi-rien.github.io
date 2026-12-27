@@ -1,37 +1,39 @@
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Pixelify+Sans&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,600&display=swap');
 
-/* ===== COULEURS : c’est ici qu’on fait les essais =====
-   fond = arrière-plan, texte = écriture, accent = liens et points vifs, trame = points secondaires */
-body                                 {--fond:#000000; --texte:#E8E2CF; --accent:#E0003C; --trame:#B8AD8A}
-body[data-page="ecrits/cinema"]      {--fond:#000000; --texte:#DCE3E8; --accent:#3D5AFE; --trame:#8A9BB0}
-body[data-page="ecrits/histoire"]    {--fond:#E9E6DA; --texte:#14110F; --accent:#9B1B12; --trame:#6F6556}
-body[data-page="ecrits/litterature"] {--fond:#101A3A; --texte:#EDE9DC; --accent:#FFB000; --trame:#7C86B0}
-body[data-page="decouvrir/radio"]    {--fond:#00140D; --texte:#D6FFE9; --accent:#00C46A; --trame:#4F8A72}
-body[data-page="decouvrir/litterature"]       {--fond:#F2D9DC; --texte:#1B0E10; --accent:#B0003A; --trame:#8A5A62}
-body[data-page="decouvrir/arts-plastiques"]   {--fond:#FFFFFF; --texte:#000000; --accent:#D000AC; --trame:#555555}
-body[data-page="decouvrir/sciences-humaines"] {--fond:#C9CCC5; --texte:#111111; --accent:#5B2A86; --trame:#4C5048}
-body[data-page="archives/scans"]       {--fond:#D9D9D9; --texte:#000000; --accent:#00677F; --trame:#555555}
-body[data-page="archives/traductions"] {--fond:#1A0F24; --texte:#EFE6F7; --accent:#FF6A3D; --trame:#8E7AA5}
+/* ===== COULEURS : fond, texte, accent (liens), trame (points de la figure) ===== */
+body                                 {--fond:#FFFFFF; --texte:#0B0B0B; --accent:#C8104F; --trame:#2A1F2B}
+body[data-page="ecrits/cinema"]      {--fond:#5E6270; --texte:#FFFFFF; --accent:#FFCB1F; --trame:#F1EEE4}
+body[data-page="ecrits/histoire"]    {--fond:#ECE5D3; --texte:#17120D; --accent:#70461B; --trame:#2B2118}
+body[data-page="ecrits/litterature"] {--fond:#78A0D0; --texte:#050A33; --accent:#8E0005; --trame:#0B1668}
+body[data-page="decouvrir/radio"]    {--fond:#0A0A0A; --texte:#EDEDED; --accent:#FF3F75; --trame:#CFCFCF}
+body[data-page="decouvrir/litterature"]       {--fond:#F6E3EA; --texte:#1B0E14; --accent:#A30D48; --trame:#53204A}
+body[data-page="decouvrir/arts-plastiques"]   {--fond:#FFFFFF; --texte:#000000; --accent:#B93800; --trame:#000000}
+body[data-page="decouvrir/sciences-humaines"] {--fond:#70461B; --texte:#FFF8EC; --accent:#FFC978; --trame:#F3E4CC}
+body[data-page="archives/scans"]       {--fond:#05080C; --texte:#E4EEF2; --accent:#8FD3E8; --trame:#C9DCE4}
+body[data-page="archives/traductions"] {--fond:#E4E2DC; --texte:#111111; --accent:#9B1238; --trame:#202020}
 
 /* ===== STRUCTURE ===== */
 *{box-sizing:border-box}
-body{margin:0;background:var(--fond);color:var(--texte);font:18px/1.55 'EB Garamond',Garamond,Georgia,serif}
+body{margin:0;background:var(--fond);color:var(--texte);font:17px/1.55 Georgia,'Times New Roman',serif}
 a{color:var(--accent);text-underline-offset:3px}
-.barre{position:fixed;inset:0 auto 0 0;width:236px;overflow:auto;padding:24px 22px;display:flex;flex-direction:column;border-right:1px dotted var(--trame);font:14px/1.5 Arial,Helvetica,sans-serif;background:var(--fond)}
+.barre{position:fixed;inset:0 auto 0 0;width:236px;overflow:auto;padding:24px 22px;display:flex;flex-direction:column;font:14px/1.4 Arial,Helvetica,sans-serif;background:#000;color:#fff}
+.barre .signe{color:#fff}
 .signe{font-size:32px;text-decoration:none;align-self:flex-start;margin-bottom:20px}
-.barre button{background:none;border:0;color:var(--texte);font:inherit;cursor:pointer;text-align:left}
-.rubrique>button{width:100%;padding:11px 0;border-top:1px solid var(--trame);display:flex;justify-content:space-between}
+.barre button{background:none;border:0;color:#fff;font:inherit;cursor:pointer;text-align:left}
+.rubrique>button{width:100%;padding:11px 0;border-top:1px solid #444;font-weight:bold;display:flex;justify-content:space-between}
 .rubrique ul{list-style:none;margin:0;padding:0 0 10px 10px}
-.rubrique a{color:var(--texte);text-decoration:none}
-.rubrique a:hover,.rubrique a[aria-current]{color:var(--accent);text-decoration:underline}
+.rubrique a{color:#fff;text-decoration:none}
+.rubrique ul{text-align:right}
+.rubrique a:hover,.rubrique a[aria-current]{color:#FF5C8A;text-decoration:underline}
 .barre .pause{margin-top:auto;padding:14px 0 0}
 main{margin-left:236px;padding:48px clamp(22px,5vw,80px)}
-h1{font:400 clamp(30px,5vw,54px)/1.1 'Pixelify Sans',monospace;margin:0 0 24px}
-h2{font:400 22px 'Pixelify Sans',monospace;border-bottom:1px dotted var(--trame);padding-bottom:6px}
+h1{font:400 clamp(34px,5vw,60px)/1.1 'Bodoni Moda',Didot,'Times New Roman',serif;margin:0 0 24px}
+h2{font:600 22px 'Bodoni Moda',Didot,serif;border-bottom:2px solid var(--texte);padding-bottom:6px}
 .haut{display:grid;grid-template-columns:minmax(0,34em) minmax(240px,1fr);gap:48px;align-items:start}
 .intro{text-align:justify;hyphens:auto;margin:0}
-canvas{width:100%;max-width:430px;height:auto;aspect-ratio:43/62;justify-self:center;image-rendering:pixelated}
-.sous canvas{max-width:300px}
+canvas{width:100%;max-width:460px;height:auto;aspect-ratio:30/43;justify-self:center}
+.sous canvas{max-width:380px}
+.liste{font:bold 14px/1.4 Arial,Helvetica,sans-serif}
 .colonnes{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:40px}
 .liste{list-style:none;padding:0}
 .liste li{padding:8px 0;border-bottom:1px dotted var(--trame)}

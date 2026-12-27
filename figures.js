@@ -1,44 +1,93 @@
-// Figures tramées : chaque page a son motif, dessiné point par point
+// Figures en pointillé fin, d’après l’imagerie médicale et la gravure. Une par page.
 (() => {
   const c = document.querySelector("canvas");
   if (!c) return;
-  const x2 = c.getContext("2d"), L = 143, H = 207;
+  const g = c.getContext("2d"), L = 600, H = 860;
   c.width = L; c.height = H;
   const style = getComputedStyle(document.body);
-  const [trame, accent, texte] = ["--trame","--accent","--texte"].map(v => style.getPropertyValue(v).trim());
-  const bayer = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-  const {sin, cos, abs, hypot, floor, atan2} = Math;
-  const d = (x,y,a,b) => hypot(x-a, y-b);
-  // chaque motif répond : quelle densité de points (0 à 1) à cet endroit, à cet instant ?
+  const teintes = ["--trame","--accent"].map(v => style.getPropertyValue(v).trim());
+  const {sin, cos, sqrt, abs, hypot, PI} = Math;
+  // hasard reproductible : la figure reste la même d’une visite à l’autre
+  let graine = 7;
+  const h = (a=0,b=1) => a + (b-a) * ((graine = graine*16807 % 2147483647) / 2147483647);
+  const P = [];
+  const pt = (x,y,k=0) => P.push([x,y,k,h(0,7)]);
+  const ligne = (n,f,flou=1,k=0) => { for (let i=0;i<n;i++) { const [x,y] = f(i/n); pt(x+h(-flou,flou), y+h(-flou,flou), k); } };
+  const disque = (cx,cy,r,n,k=0) => { for (let i=0;i<n;i++) { const a=h(0,2*PI), d=sqrt(h())*r; pt(cx+cos(a)*d, cy+sin(a)*d, k); } };
+  const forme = (cx,cy,rx,ry,a,ph=0) => { const r = 1 + .08*sin(3*a+ph) + .05*sin(7*a+ph*2); return [cx+cos(a)*rx*r, cy+sin(a)*ry*r]; };
+  function branche(x,y,a,long,n) {
+    if (n<1) return;
+    const x2=x+cos(a)*long, y2=y+sin(a)*long, t=h(-18,18);
+    ligne(long*n*.6, u => [x+(x2-x)*u+sin(u*PI)*t, y+(y2-y)*u], n*.8, n<3?1:0);
+    branche(x2,y2,a-h(.25,.8),long*h(.7,.85),n-1);
+    branche(x2,y2,a+h(.25,.8),long*h(.7,.85),n-1);
+  }
+  function cellules(n) { // coupe histologique
+    for (let i=0;i<n;i++) {
+      const [x,y] = forme(300,430,sqrt(h())*260,0,0), a=h(0,2*PI), d=sqrt(h());
+      const cx=300+cos(a)*d*250, cy=430+sin(a)*d*370, r=h(3,9);
+      disque(cx,cy,r*.6,14,i%4?0:1);
+      ligne(16, u => forme(cx,cy,r*1.7,r*1.7,u*2*PI,i), .6);
+    }
+  }
   const motifs = {
-    "accueil": (x,y,t) => { for (let i=0;i<6;i++) if (d(x,y,72+cos(t/2+i)*(8+i*4), 80+sin(t/2+i*1.7)*(6+i*3)) < 18-i*2) return [i%3 ? 0 : .35, 1];
-      return abs(x-72)/55+abs(y-105)/100 < 1 ? [x > 72+sin(t/3)*30 ? .75 : y < 105 ? .15 : .4, 0] : [0,0]; },
-    "ecrits/cinema": (x,y,t) => [abs(y-60-(x-10)*.25*sin(t/3)) < x*.45 ? .15+x/220+sin(t*9)*.04 : 0, x>100?1:0],
-    "ecrits/histoire": (x,y,t) => { const s = floor((y+sin(x/18+t/6)*7)/23); return [y>30 ? .12+(s*37%9)/12 : 0, s%4===0?1:0]; },
-    "ecrits/litterature": (x,y,t) => [y%14<5 && x>12 && x<131 && sin(x/3+y)+sin(x/7-t+y*3)>-.3 ? .8 : 0, floor(y/14)===floor(t*2)%14?1:0],
-    "decouvrir/radio": (x,y,t) => { const r = d(x,y,72,104); return [sin(r/4-t*2)>.4 ? 1-r/120 : 0, r<14?1:0]; },
-    "decouvrir/litterature": (x,y,t) => { for (let i=0;i<5;i++) if (abs(x-35-i*19-sin(t/2+i)*9)<17 && abs(y-45-i*29-cos(t/3+i)*7)<23) return [.2+i*.15, i===2?1:0]; return [0,0]; },
-    "decouvrir/arts-plastiques": (x,y,t,m) => { const a = atan2(y-m.y, x-m.x)+t/5, r = d(x,y,m.x,m.y); return [r<45+18*cos(a*5) ? (floor(a*2.4+20)%2 ? .8 : .3) : 0, r<20?1:0]; },
-    "decouvrir/sciences-humaines": (x,y,t) => { const u = abs(sin(x/13+sin(y/29+t/4)*2)), v = abs(sin(y/13+cos(x/23-t/5)*2)); return [u<.15||v<.15 ? .55 : u+v<.7 ? 1 : 0, u+v<.7?1:0]; },
-    "archives/scans": (x,y,t) => { const b = (t*25)%H, on = abs(y-b)<3; return [x>20&&x<123&&y>20&&y<187 ? (on ? 1 : y%9<4 ? .5 : .1) : on?.3:0, on?1:0]; },
-    "archives/traductions": (x,y,t) => { const g = x<72, q = g ? x : 143-x; return [d(q,y,38,100+(g?sin(t):cos(t*.8))*12) < 30 ? (g?.75:.35) : 0, g?0:1]; }
+    "accueil": () => { cellules(330);
+      for (const [x,y,r] of [[230,300,38],[390,520,54],[330,170,22],[190,610,26]]) {
+        for (const e of [1,1.18,1.45]) ligne(r*11*e, u => forme(x,y,r*e,r*e*.75,u*2*PI,x), 1.2, 1);
+        disque(x,y,r*.55,r*12,1); } },
+    "ecrits/cinema": () => { // coupe tomographique
+      for (let i=1;i<22;i++) ligne(i*75, u => forme(300,430,i*12,i*16,u*2*PI,i*.22), i%5?.7:3, i%7?0:1);
+      disque(245,400,34,700); disque(372,465,22,500,1); },
+    "ecrits/histoire": () => { // os gravé, coupe en longueur
+      for (let i=-24;i<=24;i++) ligne(520, u => { const y=60+u*740, l=60+95*(abs(u-.5)*2)**3;
+        return [300+i/24*l+sin(u*9+i*.15)*9, y+abs(i)*1.6]; }, .6);
+      for (let i=0;i<70;i++) { const x=h(245,355), y=h(180,690), r=h(3,15); ligne(r*9, u => forme(x,y,r*.6,r*1.7,u*2*PI,i), .5, i%5?0:1); disque(x,y,r*.5,r*6); } },
+    "ecrits/litterature": () => { // drapé
+      for (let i=0;i<48;i++) ligne(420, u => [60+i*10+sin(u*5+i*.19)*48*u+sin(u*13+i*.4)*9, 70+u*(640+70*sin(i*.31))], .5, i%12?0:1); },
+    "decouvrir/radio": () => { // cochlée
+      for (let j=0;j<9;j++) ligne(1100, u => { const a=u*7.2*PI, r=(14+u*255)*(1+(j-4)*.028); return [300+cos(a)*r, 430+sin(a)*r*1.12]; }, .7, j===4?1:0);
+      ligne(330*14, u => { const i=(u*330|0)/330, a=i*7.2*PI, v=h(.89,1.11), r=(14+i*255)*v; return [300+cos(a)*r, 430+sin(a)*r*1.12]; }, .4); },
+    "decouvrir/litterature": () => cellules(420),
+    "decouvrir/arts-plastiques": () => { // planche d’insecte, symétrique
+      for (const s of [-1,1]) {
+        for (let i=0;i<11;i++) for (let j=-3;j<=3;j++)
+          ligne(130, u => [300+s*(30+u*(120+110*sin(i*.4))), 180+i*47+j*u*9+sin(u*PI)*(-35+i*3)], .6);
+        ligne(1400, u => [300+s*(14+34*sin(u*PI)**.7+sin(u*60)*3), 140+u*600], 1, 1); }
+      for (let i=0;i<19;i++) ligne(150, u => forme(300,160+i*31,11,13,u*2*PI,i), .6);
+      branche(300,130,-2.1,55,3); branche(300,130,-1.04,55,3); },
+    "decouvrir/sciences-humaines": () => { branche(300,830,-PI/2,175,9); },
+    "archives/scans": () => { // radiographie d’un thorax imaginaire
+      for (const s of [-1,1]) for (let i=0;i<10;i++) for (let j=0;j<3;j++)
+        ligne(260, u => [300+s*(22+sin(u*PI*.82)*(130+i*11-i*i*.6)), 130+i*58+j*6+u*u*105-sin(u*PI)*35], 3);
+      for (let i=0;i<14;i++) disque(300,110+i*51,19,260);
+      disque(345,500,75,1100,1); },
+    "archives/traductions": () => { // deux lobes en miroir, dissemblables
+      for (const s of [-1,1]) {
+        for (let i=1;i<15;i++) ligne(i*55, u => forme(300+s*(20+i*7.6),430+i*3,i*8,i*(s<0?23:20),u*2*PI,s<0?1:2.4), .7, s<0?0:i%3===0);
+        branche(300+s*25,330,s<0?2.5:.6,62,5); }
+      ligne(500, u => [300,60+u*270], 6); }
   };
-  const motif = motifs[document.body.dataset.page] || motifs.accueil;
-  const souris = {x:72, y:100};
-  c.onpointermove = e => { const r = c.getBoundingClientRect(); souris.x = (e.clientX-r.left)*L/r.width; souris.y = (e.clientY-r.top)*H/r.height; };
-  let actif = !matchMedia("(prefers-reduced-motion: reduce)").matches, t = 1;
+  (motifs[document.body.dataset.page] || motifs.accueil)();
+  const souris = {x:-999, y:-999};
+  c.onpointermove = e => { const r=c.getBoundingClientRect(); souris.x=(e.clientX-r.left)*L/r.width; souris.y=(e.clientY-r.top)*H/r.height; };
+  c.onpointerleave = () => { souris.x = souris.y = -999; };
+  let actif = !matchMedia("(prefers-reduced-motion: reduce)").matches, t = 0;
   function dessiner() {
-    x2.clearRect(0,0,L,H);
-    for (let y=0;y<H;y++) for (let x=0;x<L;x++) {
-      const [v,k] = motif(x,y,t,souris);
-      const plein = v > (bayer[(y%4)*4+x%4]+.5)/16;
-      if (plein) { x2.fillStyle = k ? accent : trame; x2.fillRect(x,y,1,1); }
-      else if (d(x,y,souris.x,souris.y)<12 && x%3===0 && y%3===0) { x2.fillStyle = texte; x2.fillRect(x,y,1,1); }
+    g.clearRect(0,0,L,H);
+    for (const k of [0,1]) {
+      g.fillStyle = teintes[k];
+      for (const p of P) {
+        if (p[2] != k) continue;
+        let x = p[0] + sin(t+p[1]/70)*2.2 + sin(t*3+p[3])*.5, y = p[1] + cos(t*.8+p[0]/90)*2.2;
+        const dx=x-souris.x, dy=y-souris.y, d=hypot(dx,dy);
+        if (d<60 && d>0) { x += dx/d*(60-d)*.5; y += dy/d*(60-d)*.5; }
+        g.fillRect(x,y,1.4,1.4);
+      }
     }
   }
   const pause = document.querySelector(".pause");
   const nommer = () => pause.textContent = actif ? "Arrêter le mouvement" : "Relancer le mouvement";
   pause.onclick = () => { actif = !actif; nommer(); };
   nommer(); dessiner();
-  setInterval(() => { if (actif && !document.hidden) { t += .08; dessiner(); } }, 80);
+  setInterval(() => { if (actif && !document.hidden) { t += .03; dessiner(); } }, 60);
 })();
