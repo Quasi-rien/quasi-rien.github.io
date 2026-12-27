@@ -49,3 +49,7 @@ h1{letter-spacing:-.02em}
 /* figure éclatée, derrière tout le reste ; le halo garde le texte lisible */
 canvas.fond{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;aspect-ratio:auto;z-index:-1;pointer-events:none}
 main{text-shadow:0 0 3px var(--fond),0 0 6px var(--fond),0 0 10px var(--fond)}
+
+/* texte de présentation sur toute la largeur */
+.haut:not(.sous){display:block}
+.intro{max-width:none}
