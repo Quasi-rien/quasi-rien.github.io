@@ -14,7 +14,7 @@ barre.innerHTML = `<a class="signe" href="${racine}index.html" aria-label="Accue
     const ouvert = liens.some(l => l[1] === page);
     return `<div class="rubrique"><button aria-expanded="${ouvert}">${nom}<span>${ouvert ? "▴" : "▾"}</span></button><ul ${ouvert ? "" : "hidden"}>` +
       liens.map(([t, id]) => `<li><a href="${racine}${id}.html" ${id === page ? 'aria-current="page"' : ""}>${t}</a></li>`).join("") + "</ul></div>";
-  }).join("") + '<button class="pause">Arrêter le mouvement</button>';
+  }).join("");
 document.body.prepend(barre);
 
 const boutons = barre.querySelectorAll(".rubrique > button");

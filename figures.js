@@ -3,8 +3,7 @@
   const c = document.querySelector("canvas");
   if (!c) return;
   const g = c.getContext("2d"), L = 600, H = 860;
-  c.width = L; c.height = H;
-  const style = getComputedStyle(document.body);
+    const style = getComputedStyle(document.body);
   const teintes = ["--trame","--accent"].map(v => style.getPropertyValue(v).trim());
   const {sin, cos, sqrt, abs, hypot, PI} = Math;
   // hasard reproductible : la figure reste la même d’une visite à l’autre
@@ -68,26 +67,44 @@
       ligne(500, u => [300,60+u*270], 6); }
   };
   (motifs[document.body.dataset.page] || motifs.accueil)();
+  // Éclatement : la figure est brisée en lambeaux dispersés sur toute la fenêtre
+  document.body.prepend(c); c.className = "fond";
+  const sort = n => { const v = sin(n*127.1)*43758.5453; return v - Math.floor(v); }; // hasard fixe
+  let W, Ht, Q;
+  function eclater() {
+    W = c.width = innerWidth; Ht = c.height = innerHeight; Q = [];
+    const e = Math.max(Ht/760, .8);
+    [[.72,.45,1.35,.25,0],[.18,.92,1,-1.2,40],[.97,.02,.8,2.4,90]].forEach(([px,py,z,rot,d], n) => {
+      for (let i=0; i<P.length; i += n ? 2 : 1) {
+        const [x,y,k,ph] = P[i];
+        const id = d + Math.floor((x+sin(y/47)*45)/95)*31 + Math.floor((y+sin(x/59)*45)/120);
+        if (sort(id+5) < .15) continue; // des manques
+        const a = rot + (sort(id)-.5)*1.6, u = (x-300)*e*z, v = (y-430)*e*z;
+        let X = px*W + u*cos(a) - v*sin(a) + (sort(id+1)-.5)*360;
+        let Y = py*Ht + u*sin(a) + v*cos(a) + (sort(id+2)-.5)*260;
+        if (sort(i+n*.3) < .07) { X += (sort(i+3)-.5)*380; Y += (sort(i+4)-.5)*380; } // poussière
+        Q.push([X,Y,k,ph,id]);
+      }
+    });
+  }
   const souris = {x:-999, y:-999};
-  c.onpointermove = e => { const r=c.getBoundingClientRect(); souris.x=(e.clientX-r.left)*L/r.width; souris.y=(e.clientY-r.top)*H/r.height; };
-  c.onpointerleave = () => { souris.x = souris.y = -999; };
-  let actif = !matchMedia("(prefers-reduced-motion: reduce)").matches, t = 0;
+  addEventListener("pointermove", ev => { souris.x = ev.clientX; souris.y = ev.clientY; });
+  const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let t = 0;
   function dessiner() {
-    g.clearRect(0,0,L,H);
+    g.clearRect(0,0,W,Ht);
     for (const k of [0,1]) {
-      g.fillStyle = teintes[k];
-      for (const p of P) {
+      g.fillStyle = teintes[k]; g.globalAlpha = k ? .8 : .55;
+      for (const p of Q) {
         if (p[2] != k) continue;
-        let x = p[0] + sin(t+p[1]/70)*2.2 + sin(t*3+p[3])*.5, y = p[1] + cos(t*.8+p[0]/90)*2.2;
+        let x = p[0] + sin(t*.5+p[4])*14 + sin(t*3+p[3])*.6, y = p[1] + cos(t*.35+p[4]*1.7)*14;
         const dx=x-souris.x, dy=y-souris.y, d=hypot(dx,dy);
-        if (d<60 && d>0) { x += dx/d*(60-d)*.5; y += dy/d*(60-d)*.5; }
-        g.fillRect(x,y,1.4,1.4);
+        if (d<80 && d>0) { x += dx/d*(80-d)*.6; y += dy/d*(80-d)*.6; }
+        g.fillRect(x,y,1.3,1.3);
       }
     }
   }
-  const pause = document.querySelector(".pause");
-  const nommer = () => pause.textContent = actif ? "Arrêter le mouvement" : "Relancer le mouvement";
-  pause.onclick = () => { actif = !actif; nommer(); };
-  nommer(); dessiner();
-  setInterval(() => { if (actif && !document.hidden) { t += .03; dessiner(); } }, 60);
+  eclater(); dessiner();
+  addEventListener("resize", () => { eclater(); dessiner(); });
+  if (!calme) setInterval(() => { if (!document.hidden) { t += .05; dessiner(); } }, 70);
 })();
