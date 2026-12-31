@@ -1,3 +1,50 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>quasi-rien</title><link rel="stylesheet" href="../style.css"></head><body><aside class="sidebar"><a class="site-name" href="../index.html">quasi-rien</a><nav class="nav-sections"><section class="nav-section"><h2 class="nav-heading">Mes écrits</h2><ul class="nav-list"><li><a href="../ecrits/cinema.html">Cinéma</a></li><li><a href="../ecrits/histoire.html">Histoire</a></li><li><a href="../ecrits/litterature.html">Littérature</a></li></ul></section>
-<section class="nav-section"><h2 class="nav-heading">Découvrir</h2><ul class="nav-list"><li><a href="../decouvrir/radio.html">Radio</a></li><li><a href="../decouvrir/litterature.html">Littérature</a></li><li><a href="../decouvrir/arts-plastiques.html">Arts plastiques</a></li><li><a href="../decouvrir/sciences-humaines.html">Sciences humaines</a></li></ul></section>
-<section class="nav-section"><h2 class="nav-heading">Archives</h2><ul class="nav-list"><li><a href="../archives/scans.html">Scans</a></li><li><a href="../archives/traductions.html">Traductions</a></li></ul></section></nav><a class="home-link" href="../index.html">← Accueil</a><a class="mobile-home" href="../index.html">← Accueil</a></aside><main class="main"><header class="home-header"><p class="eyebrow">Découvrir</p><h1>Sciences humaines</h1><p class="page-description">Lectures et ressources en sciences humaines.</p></header><section class="placeholder-list"><h2>Textes et pages</h2><p><em>Cette page est prête à recevoir son contenu. Les liens vers les textes pourront être ajoutés ici.</em></p></section><footer class="site-footer"><p><a href="../index.html">← Retour à l’accueil</a></p><p>quasi-rien · Site en construction</p></footer></main></body></html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>⁂ Sciences humaines</title><link rel="stylesheet" href="../style.css">
+<style>
+/* ===== COULEURS ===== */
+body[data-page="decouvrir/sciences-humaines"]{--fond:#0b0b0b;--texte:#98776e;--accent:#98776e;--trame:#98776e}
+main,main h1,main footer{font-family:'Courier New',Courier,monospace}
+main{min-height:100vh;text-shadow:none}
+h1{text-align:center}
+
+.planche{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px) minmax(0,1fr);gap:0 6px;max-width:1100px;margin:0 auto}
+.cadre{position:relative;isolation:isolate;background:#000;mix-blend-mode:screen;align-self:start}
+.cadre img{display:block;width:100%;height:auto;
+  filter:grayscale(1) invert(1);}  /* IMAGE : enlève invert(1) si le torse apparaît en négatif */
+.cadre::after{content:"";position:absolute;inset:0;background:#98776e;mix-blend-mode:multiply}
+.cote{position:relative;list-style:none;margin:0;padding:0}
+.cote li{position:absolute;width:100%;transform:translateY(-50%)}
+.gauche{grid-column:1;grid-row:1;text-align:right}
+.cadre{grid-column:2;grid-row:1}
+.droite{grid-column:3;grid-row:1;text-align:left}
+.cote a:hover{color:#e0b8ad}
+@media(max-width:900px){.planche{display:block}.cote li{position:static;transform:none;padding:6px 0}.cote{text-align:left}}
+</style></head>
+<body data-page="decouvrir/sciences-humaines" data-root="../"><main>
+<h1>Sciences humaines</h1>
+<div class="planche">
+  <ul class="cote gauche"></ul>
+  <div class="cadre"><img src="../assets/torse.png" alt="Planche anatomique d’un torse"></div>
+  <ul class="cote droite"></ul>
+</div>
+</main>
+<script>
+// ===== TES PAGES : une ligne par flèche =====
+// [ nom affiché, côté, hauteur en % depuis le haut de l’image, adresse de la page ("" tant qu’elle n’existe pas) ]
+const FLECHES = [
+  ["Page 1", "gauche", 15, ""],
+  ["Page 2", "gauche", 35, ""],
+  ["Page 3", "gauche", 55, ""],
+  ["Page 4", "gauche", 75, ""],
+  ["Page 5", "droite", 15, ""],
+  ["Page 6", "droite", 35, ""],
+  ["Page 7", "droite", 55, ""],
+  ["Page 8", "droite", 75, ""],
+];
+for (const [nom, cote, haut, lien] of FLECHES) {
+  const li = document.createElement("li");
+  li.style.top = haut + "%";
+  li.innerHTML = lien ? `<a href="${lien}">${nom}</a>` : nom;
+  document.querySelector("." + cote).append(li);
+}
+</script>
+<script src="../contenus.js"></script><script src="../menu.js"></script></body></html>
