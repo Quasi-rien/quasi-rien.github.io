@@ -1,3 +1,73 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>quasi-rien</title><link rel="stylesheet" href="../style.css"></head><body><aside class="sidebar"><a class="site-name" href="../index.html">quasi-rien</a><nav class="nav-sections"><section class="nav-section"><h2 class="nav-heading">Mes écrits</h2><ul class="nav-list"><li><a href="../ecrits/cinema.html">Cinéma</a></li><li><a href="../ecrits/histoire.html">Histoire</a></li><li><a href="../ecrits/litterature.html">Littérature</a></li></ul></section>
-<section class="nav-section"><h2 class="nav-heading">Découvrir</h2><ul class="nav-list"><li><a href="../decouvrir/radio.html">Radio</a></li><li><a href="../decouvrir/litterature.html">Littérature</a></li><li><a href="../decouvrir/arts-plastiques.html">Arts plastiques</a></li><li><a href="../decouvrir/sciences-humaines.html">Sciences humaines</a></li></ul></section>
-<section class="nav-section"><h2 class="nav-heading">Archives</h2><ul class="nav-list"><li><a href="../archives/scans.html">Scans</a></li><li><a href="../archives/traductions.html">Traductions</a></li></ul></section></nav><a class="home-link" href="../index.html">← Accueil</a><a class="mobile-home" href="../index.html">← Accueil</a></aside><main class="main"><header class="home-header"><p class="eyebrow">Découvrir</p><h1>Littérature</h1><p class="page-description">Livres et textes à découvrir.</p></header><section class="placeholder-list"><h2>Textes et pages</h2><p><em>Cette page est prête à recevoir son contenu. Les liens vers les textes pourront être ajoutés ici.</em></p></section><footer class="site-footer"><p><a href="../index.html">← Retour à l’accueil</a></p><p>quasi-rien · Site en construction</p></footer></main></body></html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>⁂ Littérature</title><link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+/* ===== COULEURS ===== */
+:root{--papier:#E7D8B9;--encre:#30271F;--rouge:#91372B;--second:#79634B;--patine:#B5A181}
+body[data-page="decouvrir/litterature"]{--fond:#E7D8B9;--texte:#30271F;--accent:#91372B}
+body,h1,button,.barre,main{font-family:'EB Garamond',Garamond,Georgia,serif;font-weight:400}
+
+/* ===== LE FEUILLET ===== */
+main{margin:0 165px 0 0;min-height:100vh;padding:clamp(28px,5vh,60px) clamp(22px,5vw,80px);display:flex;flex-direction:column;text-shadow:none;color:var(--encre);
+  background:linear-gradient(rgba(231,216,185,.15),rgba(231,216,185,.15)),url("../assets/fond-littérature-page.jpg") center/cover no-repeat,var(--papier)}
+main footer{display:none}
+.tete{display:flex;justify-content:space-between;color:var(--second);font-variant:small-caps;letter-spacing:.08em;font-size:17px}
+h1{font:500 clamp(36px,6.5vw,96px)/1 'EB Garamond',serif;letter-spacing:.14em;text-transform:uppercase;color:var(--rouge);margin:5vh 0 0 8%}
+.poeme{flex:1;list-style:none;margin:5vh 0 0;padding:0;display:flex;flex-direction:column;justify-content:space-between}
+.poeme li{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+.poeme .mot{white-space:nowrap;justify-self:start;color:var(--encre);transition:color .15s;line-height:1.15}
+.poeme .mot:hover{color:var(--rouge);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.poeme sup{color:var(--rouge);font:400 15px 'EB Garamond',serif;margin-right:10px;vertical-align:super;font-style:normal;letter-spacing:0}
+.romain{font-size:clamp(25px,3.4vw,48px)}
+.italique{font-style:italic;font-size:clamp(27px,3.8vw,56px)}
+.capitales{font-variant:small-caps;letter-spacing:.12em;font-size:clamp(22px,2.6vw,36px)}
+.fleuron{color:var(--rouge);text-align:center;margin:4vh 0 0;font-size:24px}
+
+/* ===== BARRE À DROITE (pour la remettre à gauche, voir le message) ===== */
+.barre{left:auto;right:0;width:165px;background:#30271F;color:#E7D8B9;font-size:17px;padding:24px 18px}
+.barre .signe,.barre button,.rubrique a{color:#E7D8B9}
+.rubrique>button{border-top:1px solid #79634B;font-weight:500}
+.rubrique>button span{display:none}
+.rubrique ul{text-align:left;padding-left:8px}
+.rubrique a{transition:color .15s}
+.rubrique a:hover,.rubrique a[aria-current]{color:#B75A46}
+
+@media(max-width:760px){
+  .barre{width:auto}
+  main{margin:0}
+  h1{margin-left:0;letter-spacing:.06em}
+  .poeme{gap:28px}
+  .poeme li{display:block}
+  .poeme li:nth-child(even){padding-left:14%}
+  .poeme .mot{white-space:normal}
+}
+</style></head>
+<body data-page="decouvrir/litterature" data-root="../"><main>
+<div class="tete"><span>Tabula rerum</span><span>fol. 1 r.</span></div>
+<h1>Littérature</h1>
+<ul class="poeme"></ul>
+<p class="fleuron" aria-hidden="true">❦</p>
+</main>
+<script>
+// ===== TES RUBRIQUES : une ligne chacune (intitulés provisoires) =====
+// [ numéro ("" = aucun), intitulé, style (romain, italique ou capitales), colonne de départ de 1 à 9, adresse ("" tant que la page n’existe pas) ]
+const RUBRIQUES = [
+  ["i",  "Poésie",          "italique",  2, ""],
+  ["",   "Romans",          "romain",    7, ""],
+  ["",   "Théâtre",         "capitales", 4, ""],
+  ["ii", "Correspondances", "romain",    1, ""],
+  ["",   "Revues",          "italique",  8, ""],
+  ["",   "Avant-gardes",    "capitales", 5, ""],
+  ["iii","Marginalia",      "italique",  3, ""],
+];
+for (const [num, nom, style, colonne, lien] of RUBRIQUES) {
+  const li = document.createElement("li");
+  const mot = document.createElement(lien ? "a" : "span");
+  if (lien) mot.href = lien;
+  mot.className = "mot " + style;
+  mot.style.gridColumn = colonne + " / span " + (13 - colonne);
+  mot.innerHTML = (num ? `<sup>${num}</sup>` : "") + nom;
+  li.append(mot);
+  document.querySelector(".poeme").append(li);
+}
+</script>
+<script src="../contenus.js"></script><script src="../menu.js"></script></body></html>
